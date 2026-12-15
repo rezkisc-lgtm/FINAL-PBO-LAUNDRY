@@ -1,4 +1,4 @@
-<?phpg
+<?php
 // TAMPILAN: form dan tabel
 require_once __DIR__ . '/src/mulai.php';
 
