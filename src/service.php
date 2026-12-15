@@ -1,227 +1,68 @@
-Navigation
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Database
+Service
  · PHP
 <?php
-// DATABASE: simpan dan ambil data MySQL
+// SERVICE: pembayaran dan proses kasir
  
-interface Penyimpanan
+// [LP6] interface: kontrak yang wajib dipenuhi
+interface MetodePembayaran
 {
-    public function ambil(string $tabel): array;
-    public function tambah(string $tabel, array $data): void;
+    public function nama(): string;
+    public function periksa(int $total, int $uang): void;
 }
  
-class MysqlDatabase implements Penyimpanan
+interface AdaKembalian
 {
-    private PDO $koneksi;
+    public function kembalian(int $total, int $uang): int;
+}
  
-    public function __construct()
+// [LP6] multiple interface
+class Cash implements MetodePembayaran, AdaKembalian
+{
+    public function nama(): string { return "Cash"; }
+ 
+    public function periksa(int $total, int $uang): void
     {
-        // pengaturan bawaan XAMPP: user root, tanpa password
-        $this->koneksi = new PDO("mysql:host=localhost;dbname=laundry", "root", "");
-        $this->koneksi->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        if ($uang < $total) {
+            throw new Exception("Uang kurang. Total: Rp $total");
+        }
     }
  
-    // $tabel hanya diisi dari kode kita, bukan dari input pengguna
-    public function ambil(string $tabel): array
+    public function kembalian(int $total, int $uang): int { return $uang - $total; }
+}
+ 
+class Qris implements MetodePembayaran
+{
+    public function nama(): string { return "QRIS"; }
+    public function periksa(int $total, int $uang): void {} // simulasi: selalu berhasil
+}
+ 
+class KasirService
+{
+    private Penyimpanan $db;
+ 
+    public function __construct(Penyimpanan $db)
     {
-        return $this->koneksi->query("SELECT * FROM $tabel ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $this->db = $db;
     }
  
-    public function tambah(string $tabel, array $data): void
+    // DEPENDENSI: $metode hanya dipakai di sini, tidak disimpan
+    public function bayar(Transaksi $transaksi, MetodePembayaran $metode, int $uang): array
     {
-        $kolom = implode(', ', array_keys($data));
-        $tanya = implode(', ', array_fill(0, count($data), '?'));
+        $total = $transaksi->total();
+        $metode->periksa($total, $uang);
  
-        // tanda ? mencegah SQL Injection
-        $this->koneksi->prepare("INSERT INTO $tabel ($kolom) VALUES ($tanya)")
-            ->execute(array_values($data));
+        $data = $transaksi->keArray();
+        $data['metode'] = $metode->nama();
+        $data['bayar'] = $total;
+        $data['kembalian'] = 0;
+ 
+        if ($metode instanceof AdaKembalian) {
+            $data['bayar'] = $uang;
+            $data['kembalian'] = $metode->kembalian($total, $uang);
+        }
+ 
+        $this->db->tambah('transaksi', $data);
+        return $data;
     }
 }
+ 
