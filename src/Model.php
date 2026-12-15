@@ -25,6 +25,41 @@ class Pelanggan
     public function getTelepon(): string { return $this->telepon; }
 }
 
+// [LP5] abstract class: kerangka semua layanan
+abstract class Layanan
+{
+    protected int $harga; // [LP3] bisa dipakai class anak
+
+    // [LP4] final: tidak boleh ditimpa class anak
+    final public function getHarga(): int { return $this->harga; }
+
+    public function estimasi(): string { return "2 hari"; }
+
+    abstract public function getNama(): string; // [LP5] wajib diisi anak
+}
+
+// [LP4] pewarisan, [LP5] polimorfisme: nama method sama, hasil beda
+class CuciKering extends Layanan
+{
+    protected int $harga = 5000;
+    public function getNama(): string { return "Cuci Kering"; }
+}
+
+class CuciLipat extends Layanan
+{
+    protected int $harga = 6000;
+    public function getNama(): string { return "Cuci Lipat"; }
+}
+
+class CuciSetrika extends Layanan
+{
+    protected int $harga = 8000;
+    public function getNama(): string { return "Cuci Setrika"; }
+
+    // [LP4] overriding + parent::
+    public function estimasi(): string { return parent::estimasi() . " + 1 hari"; }
+}
+
 class Transaksi
 {
     private Pelanggan $pelanggan;
