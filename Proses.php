@@ -1,5 +1,5 @@
 <?php
-// PROSES: menerima data dari form
+
 require_once __DIR__ . '/src/mulai.php';
 
 try {

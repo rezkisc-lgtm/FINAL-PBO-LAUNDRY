@@ -1,9 +1,6 @@
-Service
- · PHP
-<?php
-// SERVICE: pembayaran dan proses kasir
 
-// [LP6] interface: kontrak yang wajib dipenuhi
+<?php
+
 interface MetodePembayaran
 {
     public function nama(): string;
@@ -44,7 +41,7 @@ class KasirService
         $this->db = $db;
     }
 
-    // DEPENDENSI: $metode hanya dipakai di sini, tidak disimpan
+
     public function bayar(Transaksi $transaksi, MetodePembayaran $metode, int $uang): array
     {
         $total = $transaksi->total();

@@ -1,5 +1,5 @@
 <?php
-// [LP2] class & konstruktor, [LP3] enkapsulasi
+
 class Pelanggan
 {
     private string $nama;
@@ -11,7 +11,6 @@ class Pelanggan
         $this->setTelepon($telepon);
     }
 
-    // [LP3] setter: mengisi data sambil diperiksa
     public function setTelepon(string $telepon): void
     {
         if (strlen($telepon) < 6) {
@@ -20,25 +19,22 @@ class Pelanggan
         $this->telepon = $telepon;
     }
 
-    // [LP3] getter: membaca data private
     public function getNama(): string { return $this->nama; }
     public function getTelepon(): string { return $this->telepon; }
 }
 
-// [LP5] abstract class: kerangka semua layanan
 abstract class Layanan
 {
-    protected int $harga; // [LP3] bisa dipakai class anak
+    protected int $harga; 
 
-    // [LP4] final: tidak boleh ditimpa class anak
+
     final public function getHarga(): int { return $this->harga; }
 
     public function estimasi(): string { return "2 hari"; }
 
-    abstract public function getNama(): string; // [LP5] wajib diisi anak
+    abstract public function getNama(): string; 
 }
 
-// [LP4] pewarisan, [LP5] polimorfisme: nama method sama, hasil beda
 class CuciKering extends Layanan
 {
     protected int $harga = 5000;
@@ -56,7 +52,6 @@ class CuciSetrika extends Layanan
     protected int $harga = 8000;
     public function getNama(): string { return "Cuci Setrika"; }
 
-    // [LP4] overriding + parent::
     public function estimasi(): string { return parent::estimasi() . " + 1 hari"; }
 }
 

@@ -1,11 +1,11 @@
 <?php
-// TAMPILAN: form dan tabel
+
 require_once __DIR__ . '/src/mulai.php';
 
 $pesan = $_SESSION['pesan'] ?? '';
 unset($_SESSION['pesan']);
 
-// [LP2] fungsi: mencegah input berbahaya tampil sebagai HTML
+
 function aman($teks) { return htmlspecialchars((string) $teks); }
 ?>
 <!DOCTYPE html>
@@ -24,7 +24,7 @@ body {
     color: #24324a;
 }
 
-/* Judul */
+
 header {
     background: linear-gradient(135deg, #0891b2, #6d5dfc);
     color: white;
@@ -37,7 +37,7 @@ header::after { content: "Bersih, wangi, dan rapi"; opacity: .9; }
 
 main { max-width: 900px; margin: -32px auto 0; padding: 0 16px 24px; }
 
-/* Kartu */
+
 .kolom { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 form, section {
     background: white;
@@ -54,7 +54,7 @@ h2 {
     padding-bottom: 8px;
 }
 
-/* Form */
+
 label { display: block; margin-bottom: 12px; font-weight: 600; font-size: .9rem; }
 input, select {
     display: block;
@@ -78,7 +78,7 @@ button {
 }
 button:hover { filter: brightness(1.1); }
 
-/* Pesan */
+
 .info {
     background: #fff8d6;
     border-left: 6px solid #f5b700;
@@ -87,7 +87,7 @@ button:hover { filter: brightness(1.1); }
     box-shadow: 0 8px 24px rgba(60, 60, 120, .12);
 }
 
-/* Tabel */
+
 .geser { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th { background: #5546d6; color: white; }
